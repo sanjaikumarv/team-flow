@@ -28,7 +28,8 @@ export async function GET(
 
   const res = await query(
     `SELECT c.id, c.content, c.created_at AS "createdAt", c.author_id AS "authorId",
-            u.name AS "authorName", u.role AS "authorRole", u.avatar_color AS "authorColor"
+            u.name AS "authorName", u.role AS "authorRole", u.avatar_color AS "authorColor",
+            u.avatar_url AS "authorAvatarUrl"
      FROM task_comments c
      INNER JOIN users u ON u.id = c.author_id
      WHERE c.task_id = $1
@@ -113,6 +114,7 @@ export async function POST(
       authorName: user.name,
       authorRole: user.role,
       authorColor: user.avatarColor,
+      authorAvatarUrl: user.avatarUrl,
     };
   });
 

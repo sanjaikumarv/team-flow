@@ -27,6 +27,7 @@ export default function SettingsPage() {
     avatarColor: user?.avatarColor || "#4f46e5",
   });
   const [savingProfile, setSavingProfile] = useState(false);
+  const [uploadingAvatar, setUploadingAvatar] = useState(false);
 
   const [pwdForm, setPwdForm] = useState({
     currentPassword: "",
@@ -39,7 +40,14 @@ export default function SettingsPage() {
     Array<{ role: string; permission: string; description: string }>
   >([]);
   const [allUsers, setAllUsers] = useState<
-    Array<{ id: string; name: string; email: string; role: string; avatarColor: string }>
+    Array<{
+      id: string;
+      name: string;
+      email: string;
+      role: string;
+      avatarColor: string;
+      avatarUrl?: string;
+    }>
   >([]);
 
   const loadMeta = useCallback(async () => {
@@ -77,6 +85,56 @@ export default function SettingsPage() {
       active = false;
     };
   }, []);
+
+  const handleAvatarUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = "";
+    if (!file) return;
+
+    if (file.size > 2 * 1024 * 1024) {
+      showToast("Profile image must be 2 MB or smaller", "error");
+      return;
+    }
+
+    setUploadingAvatar(true);
+    try {
+      const formData = new FormData();
+      formData.append("file", file);
+      const res = await fetch("/api/profile/avatar", {
+        method: "POST",
+        body: formData,
+      });
+      const json = await res.json();
+      if (!res.ok) {
+        showToast(json.error || "Failed to upload image", "error");
+        return;
+      }
+      showToast("Profile photo updated", "success");
+      await refreshAuth();
+      loadMeta();
+    } catch {
+      showToast("Network error while uploading image", "error");
+    } finally {
+      setUploadingAvatar(false);
+    }
+  };
+
+  const handleRemoveAvatar = async () => {
+    setUploadingAvatar(true);
+    try {
+      const res = await fetch("/api/profile/avatar", { method: "DELETE" });
+      const json = await res.json();
+      if (!res.ok) {
+        showToast(json.error || "Failed to remove photo", "error");
+        return;
+      }
+      showToast("Profile photo removed", "info");
+      await refreshAuth();
+      loadMeta();
+    } finally {
+      setUploadingAvatar(false);
+    }
+  };
 
   const handleSaveProfile = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -163,23 +221,55 @@ export default function SettingsPage() {
             {user && <RoleBadge role={user.role} />}
           </div>
 
-          <div className="flex items-center gap-4">
-            <Avatar name={profile.name} color={profile.avatarColor} size="lg" />
-            <div className="flex flex-wrap gap-2">
-              {COLORS.map((c) => (
-                <button
-                  key={c}
-                  type="button"
-                  onClick={() => setProfile({ ...profile, avatarColor: c })}
-                  className={`w-6 h-6 rounded-full border-2 ${
-                    profile.avatarColor === c
-                      ? "border-slate-900 scale-110"
-                      : "border-transparent"
-                  }`}
-                  style={{ backgroundColor: c }}
-                  aria-label={`Select color ${c}`}
-                />
-              ))}
+          <div className="flex flex-col sm:flex-row sm:items-center gap-4 pb-2 border-b border-slate-100">
+            <Avatar
+              name={profile.name}
+              color={profile.avatarColor}
+              avatarUrl={user?.avatarUrl}
+              size="lg"
+            />
+            <div className="space-y-2 flex-1">
+              <div className="flex flex-wrap items-center gap-2">
+                <label className="inline-flex items-center px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold cursor-pointer">
+                  <span>{uploadingAvatar ? "Uploading..." : "Upload Photo"}</span>
+                  <input
+                    type="file"
+                    accept="image/png,image/jpeg,image/webp,image/gif"
+                    disabled={uploadingAvatar}
+                    onChange={handleAvatarUpload}
+                    className="hidden"
+                  />
+                </label>
+                {user?.avatarUrl && (
+                  <button
+                    type="button"
+                    disabled={uploadingAvatar}
+                    onClick={handleRemoveAvatar}
+                    className="px-3 py-1.5 rounded-xl border border-slate-200 hover:bg-rose-50 hover:text-rose-700 text-xs font-semibold text-slate-700"
+                  >
+                    Remove Photo
+                  </button>
+                )}
+              </div>
+              <p className="text-[11px] text-slate-500">
+                PNG, JPG, WebP, or GIF up to 2 MB. Or pick a fallback avatar color:
+              </p>
+              <div className="flex flex-wrap gap-2">
+                {COLORS.map((c) => (
+                  <button
+                    key={c}
+                    type="button"
+                    onClick={() => setProfile({ ...profile, avatarColor: c })}
+                    className={`w-5 h-5 rounded-full border-2 ${
+                      profile.avatarColor === c
+                        ? "border-slate-900 scale-110"
+                        : "border-transparent"
+                    }`}
+                    style={{ backgroundColor: c }}
+                    aria-label={`Select color ${c}`}
+                  />
+                ))}
+              </div>
             </div>
           </div>
 
@@ -336,7 +426,12 @@ export default function SettingsPage() {
                   <tr key={u.id}>
                     <td className="py-3 px-4">
                       <div className="flex items-center gap-2.5">
-                        <Avatar name={u.name} color={u.avatarColor} size="sm" />
+                        <Avatar
+                          name={u.name}
+                          color={u.avatarColor}
+                          avatarUrl={u.avatarUrl}
+                          size="sm"
+                        />
                         <span className="font-semibold text-slate-900">{u.name}</span>
                       </div>
                     </td>

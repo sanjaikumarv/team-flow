@@ -58,7 +58,7 @@ export async function PATCH(req: Request) {
        SET name = $1, email = $2, job_title = $3, bio = $4, avatar_color = $5, updated_at = NOW()
        WHERE id = $6
        RETURNING id, name, email, role, job_title AS "jobTitle", bio, avatar_color AS "avatarColor",
-                 created_at AS "createdAt", updated_at AS "updatedAt"`,
+                 avatar_url AS "avatarUrl", created_at AS "createdAt", updated_at AS "updatedAt"`,
       [name, email, jobTitle, bio, avatarColor, user.id]
     );
 

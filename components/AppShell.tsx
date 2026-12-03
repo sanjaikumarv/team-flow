@@ -19,13 +19,39 @@ import {
   IconUsers,
 } from "./Icons";
 
+function AvatarImage({
+  src,
+  alt,
+  dims,
+  fallback,
+}: {
+  src: string;
+  alt: string;
+  dims: string;
+  fallback: React.ReactNode;
+}) {
+  const [failed, setFailed] = useState(false);
+  if (failed) return <>{fallback}</>;
+  return (
+    // eslint-disable-next-line @next/next/no-img-element
+    <img
+      src={src}
+      alt={alt}
+      onError={() => setFailed(true)}
+      className={`${dims} rounded-full object-cover shrink-0 border border-slate-200/70`}
+    />
+  );
+}
+
 export function Avatar({
   name,
   color = "#4f46e5",
+  avatarUrl,
   size = "md",
 }: {
   name: string;
   color?: string;
+  avatarUrl?: string | null;
   size?: "sm" | "md" | "lg";
 }) {
   const initials = (name || "U")
@@ -38,10 +64,10 @@ export function Avatar({
     size === "sm"
       ? "w-7 h-7 text-xs"
       : size === "lg"
-      ? "w-11 h-11 text-base"
+      ? "w-14 h-14 text-lg"
       : "w-9 h-9 text-xs";
 
-  return (
+  const fallback = (
     <span
       className={`${dims} inline-flex items-center justify-center rounded-full font-semibold text-white shrink-0`}
       style={{ backgroundColor: color || "#4f46e5" }}
@@ -49,6 +75,20 @@ export function Avatar({
       {initials}
     </span>
   );
+
+  if (avatarUrl) {
+    return (
+      <AvatarImage
+        key={avatarUrl}
+        src={avatarUrl}
+        alt={name || "User avatar"}
+        dims={dims}
+        fallback={fallback}
+      />
+    );
+  }
+
+  return fallback;
 }
 
 export function RoleBadge({ role }: { role: string }) {
@@ -145,7 +185,7 @@ function SidebarContent({
 
       <div className="p-4 border-t border-slate-800/80 space-y-3">
         <div className="flex items-center gap-3">
-          <Avatar name={user.name} color={user.avatarColor} />
+          <Avatar name={user.name} color={user.avatarColor} avatarUrl={user.avatarUrl} />
           <div className="min-w-0 flex-1">
             <p className="text-sm font-semibold text-white truncate">{user.name}</p>
             <p className="text-xs text-slate-400 truncate">{user.email}</p>
@@ -283,7 +323,12 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               href="/settings"
               className="flex items-center gap-2 p-1 pr-2.5 rounded-full hover:bg-slate-100 transition-colors"
             >
-              <Avatar name={user.name} color={user.avatarColor} size="sm" />
+              <Avatar
+                name={user.name}
+                color={user.avatarColor}
+                avatarUrl={user.avatarUrl}
+                size="sm"
+              />
               <span className="text-sm font-medium text-slate-700 hidden md:inline">
                 {user.name}
               </span>

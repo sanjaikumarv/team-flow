@@ -20,6 +20,7 @@ export interface SessionUser {
   jobTitle: string;
   bio: string;
   avatarColor: string;
+  avatarUrl: string;
   createdAt: Date;
   updatedAt: Date;
 }
@@ -135,7 +136,7 @@ export async function getSessionUser(): Promise<SessionUser | null> {
   if (!verified) return null;
 
   const user = await queryOne<SessionUser>(
-    `SELECT id, name, email, role, job_title AS "jobTitle", bio, avatar_color AS "avatarColor", created_at AS "createdAt", updated_at AS "updatedAt"
+    `SELECT id, name, email, role, job_title AS "jobTitle", bio, avatar_color AS "avatarColor", avatar_url AS "avatarUrl", created_at AS "createdAt", updated_at AS "updatedAt"
      FROM users
      WHERE id = $1
      LIMIT 1`,

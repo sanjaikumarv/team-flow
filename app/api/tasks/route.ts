@@ -106,6 +106,7 @@ export async function GET(req: Request) {
        a.name AS "assigneeName",
        a.email AS "assigneeEmail",
        a.avatar_color AS "assigneeColor",
+       a.avatar_url AS "assigneeAvatarUrl",
        t.created_by_id AS "createdById",
        cb.name AS "createdByName",
        t.updated_by_id AS "updatedById",

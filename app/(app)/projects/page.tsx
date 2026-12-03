@@ -20,6 +20,7 @@ interface ProjectItem {
   managerId: string;
   managerName: string;
   managerColor: string;
+  managerAvatarUrl?: string;
   totalTasks: number;
   completedTasks: number;
   overdueTasks: number;
@@ -260,7 +261,12 @@ export default function ProjectsPage() {
 
                 <div className="pt-3 border-t border-slate-100 flex items-center justify-between text-xs text-slate-600">
                   <div className="flex items-center gap-1.5">
-                    <Avatar name={p.managerName} color={p.managerColor} size="sm" />
+                    <Avatar
+                      name={p.managerName}
+                      color={p.managerColor}
+                      avatarUrl={p.managerAvatarUrl}
+                      size="sm"
+                    />
                     <span className="truncate max-w-[110px]">{p.managerName}</span>
                   </div>
                   <span>Due {formatDate(p.endDate)}</span>

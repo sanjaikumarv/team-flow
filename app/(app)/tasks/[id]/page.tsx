@@ -37,6 +37,7 @@ interface TaskDetailData {
     authorName: string;
     authorRole: string;
     authorColor: string;
+    authorAvatarUrl?: string;
   }>;
   activities: Array<{
     id: string;
@@ -47,6 +48,7 @@ interface TaskDetailData {
     createdAt: string;
     actorName: string;
     actorColor: string;
+    actorAvatarUrl?: string;
   }>;
   projectMembers: Array<{ id: string; name: string; email: string }>;
   permissions: {
@@ -382,6 +384,7 @@ export default function TaskDetailPage() {
                         <Avatar
                           name={c.authorName}
                           color={c.authorColor}
+                          avatarUrl={c.authorAvatarUrl}
                           size="sm"
                         />
                         <span className="text-sm font-semibold text-slate-900">
@@ -431,7 +434,12 @@ export default function TaskDetailPage() {
           <div className="space-y-4">
             {data.activities.map((act) => (
               <div key={act.id} className="flex gap-3 text-sm">
-                <Avatar name={act.actorName} color={act.actorColor} size="sm" />
+                <Avatar
+                  name={act.actorName}
+                  color={act.actorColor}
+                  avatarUrl={act.actorAvatarUrl}
+                  size="sm"
+                />
                 <div className="min-w-0 flex-1">
                   <p className="text-slate-800 leading-snug">{act.summary}</p>
                   {act.oldValue && act.newValue && (

@@ -106,6 +106,7 @@ export async function GET() {
        p.name AS "projectName",
        a.name AS "assigneeName",
        a.avatar_color AS "assigneeColor",
+       a.avatar_url AS "assigneeAvatarUrl",
        u.name AS "updatedByName"
      FROM tasks t
      INNER JOIN projects p ON p.id = t.project_id

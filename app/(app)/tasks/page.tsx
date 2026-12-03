@@ -32,6 +32,7 @@ interface TaskRow {
   assigneeId: string | null;
   assigneeName: string | null;
   assigneeColor: string | null;
+  assigneeAvatarUrl?: string | null;
   createdByName: string;
   updatedByName: string;
   updatedAt: string;
@@ -413,6 +414,7 @@ function TasksPageContent() {
                               <Avatar
                                 name={t.assigneeName}
                                 color={t.assigneeColor || "#4f46e5"}
+                                avatarUrl={t.assigneeAvatarUrl}
                                 size="sm"
                               />
                               <span className="text-xs font-medium text-slate-700">

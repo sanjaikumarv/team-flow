@@ -10,15 +10,15 @@ const globalForDb = globalThis as unknown as {
   teamflowSchemaPromise?: Promise<void>;
 };
 
-export const pool = globalForDb.teamflowPool ?? new PgPool(connectionString, 12);
+export const pool = globalForDb.teamflowPool ?? new PgPool(connectionString);
 if (process.env.NODE_ENV !== "production") {
   globalForDb.teamflowPool = pool;
 }
 
 export async function ensureSchema(): Promise<void> {
   if (!globalForDb.teamflowSchemaPromise) {
-    globalForDb.teamflowSchemaPromise = initializeSchemaAndRoles((sql, params) =>
-      pool.query(sql, params)
+    globalForDb.teamflowSchemaPromise = initializeSchemaAndRoles(
+      (sql, params) => pool.query(sql, params),
     ).catch((err) => {
       globalForDb.teamflowSchemaPromise = undefined;
       throw err;
@@ -29,7 +29,7 @@ export async function ensureSchema(): Promise<void> {
 
 export async function query<T = Record<string, unknown>>(
   sql: string,
-  params?: unknown[]
+  params?: unknown[],
 ): Promise<QueryResult<T>> {
   await ensureSchema();
   return pool.query<T>(sql, params);
@@ -37,14 +37,14 @@ export async function query<T = Record<string, unknown>>(
 
 export async function queryOne<T = Record<string, unknown>>(
   sql: string,
-  params?: unknown[]
+  params?: unknown[],
 ): Promise<T | null> {
   const res = await query<T>(sql, params);
   return res.rows[0] ?? null;
 }
 
 export async function withTransaction<R>(
-  fn: (conn: PgConnection) => Promise<R>
+  fn: (conn: PgConnection) => Promise<R>,
 ): Promise<R> {
   await ensureSchema();
   return pool.withTransaction(fn);

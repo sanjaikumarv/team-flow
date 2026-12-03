@@ -20,7 +20,7 @@ export async function POST(req: Request) {
     if (!parsed.success) {
       return NextResponse.json(
         { error: parsed.error.issues[0]?.message || "Invalid credentials" },
-        { status: 400 }
+        { status: 400 },
       );
     }
 
@@ -35,21 +35,25 @@ export async function POST(req: Request) {
       jobTitle: string;
       bio: string;
       avatarColor: string;
+      avatarUrl: string;
     }>(
       `SELECT id, name, email, password_hash AS "passwordHash", role,
-              job_title AS "jobTitle", bio, avatar_color AS "avatarColor"
+              job_title AS "jobTitle", bio, avatar_color AS "avatarColor", avatar_url AS "avatarUrl"
        FROM users WHERE email = $1 LIMIT 1`,
-      [email]
+      [email],
     );
 
     if (!user || !(await verifyPassword(password, user.passwordHash))) {
       return NextResponse.json(
         { error: "Invalid email or password" },
-        { status: 401 }
+        { status: 401 },
       );
     }
 
-    const token = await createSessionToken({ userId: user.id, role: user.role });
+    const token = await createSessionToken({
+      userId: user.id,
+      role: user.role,
+    });
     await setSessionCookie(token);
 
     return NextResponse.json({
@@ -61,13 +65,14 @@ export async function POST(req: Request) {
         jobTitle: user.jobTitle,
         bio: user.bio,
         avatarColor: user.avatarColor,
+        avatarUrl: user.avatarUrl,
       },
     });
   } catch (err) {
     console.error("Login error:", err);
     return NextResponse.json(
       { error: "Internal server error during login" },
-      { status: 500 }
+      { status: 500 },
     );
   }
 }

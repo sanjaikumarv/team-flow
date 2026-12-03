@@ -41,7 +41,8 @@ export async function GET(
 
   const membersRes = await query(
     `SELECT u.id, u.name, u.email, u.role, u.job_title AS "jobTitle",
-            u.avatar_color AS "avatarColor", tm.team_role AS "teamRole", tm.joined_at AS "joinedAt"
+            u.avatar_color AS "avatarColor", u.avatar_url AS "avatarUrl",
+            tm.team_role AS "teamRole", tm.joined_at AS "joinedAt"
      FROM team_members tm
      INNER JOIN users u ON u.id = tm.user_id
      WHERE tm.team_id = $1

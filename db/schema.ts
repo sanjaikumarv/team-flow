@@ -53,9 +53,12 @@ CREATE TABLE IF NOT EXISTS users (
   job_title TEXT NOT NULL DEFAULT '',
   bio TEXT NOT NULL DEFAULT '',
   avatar_color TEXT NOT NULL DEFAULT '#4f46e5',
+  avatar_url TEXT NOT NULL DEFAULT '',
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
   updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
+
+ALTER TABLE users ADD COLUMN IF NOT EXISTS avatar_url TEXT NOT NULL DEFAULT '';
 
 CREATE TABLE IF NOT EXISTS role_permissions (
   id SERIAL PRIMARY KEY,
@@ -188,21 +191,13 @@ CREATE TABLE IF NOT EXISTS generated_reports (
   summary_json JSONB NOT NULL DEFAULT '{}'::jsonb,
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
-
-CREATE INDEX IF NOT EXISTS idx_team_members_user ON team_members(user_id);
-CREATE INDEX IF NOT EXISTS idx_team_invitations_invitee ON team_invitations(invitee_id);
-CREATE INDEX IF NOT EXISTS idx_projects_team ON projects(team_id);
-CREATE INDEX IF NOT EXISTS idx_project_members_user ON project_members(user_id);
-CREATE INDEX IF NOT EXISTS idx_tasks_project ON tasks(project_id);
-CREATE INDEX IF NOT EXISTS idx_tasks_assignee ON tasks(assignee_id);
-CREATE INDEX IF NOT EXISTS idx_tasks_status ON tasks(status);
-CREATE INDEX IF NOT EXISTS idx_task_comments_task ON task_comments(task_id);
-CREATE INDEX IF NOT EXISTS idx_task_activities_task ON task_activities(task_id);
-CREATE INDEX IF NOT EXISTS idx_notifications_user_read ON notifications(user_id, is_read);
 `;
 
 export async function initializeSchemaAndRoles(
-  exec: (sql: string, params?: unknown[]) => Promise<unknown> | ReturnType<PgConnection["query"]>
+  exec: (
+    sql: string,
+    params?: unknown[],
+  ) => Promise<unknown> | ReturnType<PgConnection["query"]>,
 ) {
   await exec(SCHEMA_SQL);
   for (const def of ROLE_PERMISSION_DEFINITIONS) {
@@ -210,7 +205,7 @@ export async function initializeSchemaAndRoles(
       `INSERT INTO role_permissions (role, permission, description)
        VALUES ($1::user_role, $2, $3)
        ON CONFLICT (role, permission) DO UPDATE SET description = EXCLUDED.description`,
-      [def.role, def.permission, def.description]
+      [def.role, def.permission, def.description],
     );
   }
 }

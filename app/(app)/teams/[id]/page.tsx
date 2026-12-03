@@ -25,6 +25,7 @@ interface TeamDetailData {
     role: string;
     jobTitle: string;
     avatarColor: string;
+    avatarUrl?: string;
     teamRole: string;
   }>;
   invitations: Array<{
@@ -281,7 +282,7 @@ export default function TeamDetailPage() {
             {data.members.map((m) => (
               <div key={m.id} className="px-5 py-3.5 flex items-center justify-between gap-3">
                 <div className="flex items-center gap-3 min-w-0">
-                  <Avatar name={m.name} color={m.avatarColor} />
+                  <Avatar name={m.name} color={m.avatarColor} avatarUrl={m.avatarUrl} />
                   <div className="min-w-0">
                     <p className="text-sm font-semibold text-slate-900 truncate">
                       {m.name}

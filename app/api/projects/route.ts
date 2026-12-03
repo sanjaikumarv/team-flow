@@ -61,6 +61,7 @@ export async function GET(req: Request) {
     managerId: string;
     managerName: string;
     managerColor: string;
+    managerAvatarUrl: string;
     createdAt: Date;
     totalTasks: number;
     completedTasks: number;
@@ -79,6 +80,7 @@ export async function GET(req: Request) {
        p.manager_id AS "managerId",
        m.name AS "managerName",
        m.avatar_color AS "managerColor",
+       m.avatar_url AS "managerAvatarUrl",
        p.created_at AS "createdAt",
        count(DISTINCT tk.id)::int AS "totalTasks",
        count(DISTINCT tk.id) FILTER (WHERE tk.status = 'COMPLETED')::int AS "completedTasks",
@@ -90,7 +92,7 @@ export async function GET(req: Request) {
      LEFT JOIN tasks tk ON tk.project_id = p.id
      LEFT JOIN project_members pm ON pm.project_id = p.id
      ${whereClause}
-     GROUP BY p.id, tm.name, m.name, m.avatar_color
+     GROUP BY p.id, tm.name, m.name, m.avatar_color, m.avatar_url
      ORDER BY p.created_at DESC`,
     params
   );

@@ -44,6 +44,7 @@ interface ReportsResponse {
     email: string;
     role: string;
     avatarColor: string;
+    avatarUrl?: string;
     assignedTasks: number;
     completedTasks: number;
     inProgressTasks: number;
@@ -418,7 +419,12 @@ export default function ReportsPage() {
                   <tr key={m.userId}>
                     <td className="py-3 px-4">
                       <div className="flex items-center gap-2.5">
-                        <Avatar name={m.name} color={m.avatarColor} size="sm" />
+                        <Avatar
+                          name={m.name}
+                          color={m.avatarColor}
+                          avatarUrl={m.avatarUrl}
+                          size="sm"
+                        />
                         <div>
                           <p className="font-semibold text-slate-900">{m.name}</p>
                           <p className="text-xs text-slate-400">{m.email}</p>

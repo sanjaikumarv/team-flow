@@ -68,7 +68,8 @@ export async function GET(
 
   const commentsRes = await query(
     `SELECT c.id, c.content, c.created_at AS "createdAt", c.author_id AS "authorId",
-            u.name AS "authorName", u.role AS "authorRole", u.avatar_color AS "authorColor"
+            u.name AS "authorName", u.role AS "authorRole", u.avatar_color AS "authorColor",
+            u.avatar_url AS "authorAvatarUrl"
      FROM task_comments c
      INNER JOIN users u ON u.id = c.author_id
      WHERE c.task_id = $1
@@ -78,7 +79,8 @@ export async function GET(
 
   const activitiesRes = await query(
     `SELECT ta.id, ta.action, ta.field, ta.old_value AS "oldValue", ta.new_value AS "newValue",
-            ta.summary, ta.created_at AS "createdAt", u.name AS "actorName", u.avatar_color AS "actorColor"
+            ta.summary, ta.created_at AS "createdAt", u.name AS "actorName",
+            u.avatar_color AS "actorColor", u.avatar_url AS "actorAvatarUrl"
      FROM task_activities ta
      INNER JOIN users u ON u.id = ta.actor_id
      WHERE ta.task_id = $1

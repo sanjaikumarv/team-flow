@@ -66,7 +66,7 @@ export async function GET(
 
   const membersRes = await query(
     `SELECT u.id, u.name, u.email, u.role, u.job_title AS "jobTitle", u.avatar_color AS "avatarColor",
-            pm.added_at AS "addedAt"
+            u.avatar_url AS "avatarUrl", pm.added_at AS "addedAt"
      FROM project_members pm
      INNER JOIN users u ON u.id = pm.user_id
      WHERE pm.project_id = $1

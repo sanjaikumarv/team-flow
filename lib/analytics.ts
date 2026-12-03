@@ -126,6 +126,7 @@ export async function buildAnalyticsData(
     email: string;
     role: string;
     avatarColor: string;
+    avatarUrl: string;
     assignedTasks: number;
     completedTasks: number;
     inProgressTasks: number;
@@ -138,6 +139,7 @@ export async function buildAnalyticsData(
        u.email,
        u.role,
        u.avatar_color AS "avatarColor",
+       u.avatar_url AS "avatarUrl",
        count(t.id)::int AS "assignedTasks",
        count(t.id) FILTER (WHERE t.status = 'COMPLETED')::int AS "completedTasks",
        count(t.id) FILTER (WHERE t.status = 'IN_PROGRESS')::int AS "inProgressTasks",

@@ -9,7 +9,7 @@ export async function GET() {
   }
 
   const res = await query(
-    `SELECT id, name, email, role, job_title AS "jobTitle", avatar_color AS "avatarColor", created_at AS "createdAt"
+    `SELECT id, name, email, role, job_title AS "jobTitle", avatar_color AS "avatarColor", avatar_url AS "avatarUrl", created_at AS "createdAt"
      FROM users
      ORDER BY name ASC`
   );

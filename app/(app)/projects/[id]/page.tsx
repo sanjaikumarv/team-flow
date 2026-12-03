@@ -38,6 +38,7 @@ interface ProjectDetailData {
     email: string;
     role: string;
     avatarColor: string;
+    avatarUrl?: string;
   }>;
   tasks: Array<{
     id: string;
@@ -415,7 +416,12 @@ export default function ProjectDetailPage() {
             {data.members.map((m) => (
               <div key={m.id} className="px-4 py-3 flex items-center justify-between gap-2">
                 <div className="flex items-center gap-2.5 min-w-0">
-                  <Avatar name={m.name} color={m.avatarColor} size="sm" />
+                  <Avatar
+                    name={m.name}
+                    color={m.avatarColor}
+                    avatarUrl={m.avatarUrl}
+                    size="sm"
+                  />
                   <div className="min-w-0">
                     <p className="text-xs font-semibold text-slate-900 truncate">
                       {m.name}

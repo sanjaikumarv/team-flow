@@ -40,7 +40,7 @@ export async function PATCH(
   const updated = await queryOne(
     `UPDATE users SET role = $1::user_role, updated_at = NOW()
      WHERE id = $2
-     RETURNING id, name, email, role, job_title AS "jobTitle", avatar_color AS "avatarColor"`,
+     RETURNING id, name, email, role, job_title AS "jobTitle", avatar_color AS "avatarColor", avatar_url AS "avatarUrl"`,
     [parsed.data.role, id]
   );
 

@@ -11,6 +11,7 @@ export interface AuthUser {
   jobTitle: string;
   bio: string;
   avatarColor: string;
+  avatarUrl?: string;
 }
 
 interface AuthContextValue {

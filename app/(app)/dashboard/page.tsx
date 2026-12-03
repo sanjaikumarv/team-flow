@@ -46,6 +46,7 @@ interface DashboardData {
     projectName: string;
     assigneeName: string | null;
     assigneeColor: string | null;
+    assigneeAvatarUrl?: string | null;
     updatedByName: string;
   }>;
 }
@@ -277,6 +278,7 @@ export default function DashboardPage() {
                             <Avatar
                               name={t.assigneeName}
                               color={t.assigneeColor || "#4f46e5"}
+                              avatarUrl={t.assigneeAvatarUrl}
                               size="sm"
                             />
                             <span>{t.assigneeName}</span>
